@@ -8,6 +8,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .forms import RegisterForm
 from .models import Quiz, Question, Attempt
+from .google_sheets import send_result_to_google_sheet
+
 
 
 def register_view(request):
@@ -44,8 +46,10 @@ def start_quiz(request, quiz_id):
     attempt = Attempt.objects.create(
         student=request.user,
         quiz=quiz,
-        total_questions=quiz.questions.count(),
+        total_questions=quiz.questions.count()
     )
+    send_result_to_google_sheet(attempt)
+
     request.session[f"attempt_{attempt.id}_started"] = timezone.now().isoformat()
     return redirect("take_quiz", attempt_id=attempt.id)
 
