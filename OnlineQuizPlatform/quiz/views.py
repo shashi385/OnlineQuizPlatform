@@ -48,6 +48,7 @@ def start_quiz(request, quiz_id):
         quiz=quiz,
         total_questions=quiz.questions.count()
     )
+    attempt.save()
     send_result_to_google_sheet(attempt)
 
     request.session[f"attempt_{attempt.id}_started"] = timezone.now().isoformat()
